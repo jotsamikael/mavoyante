@@ -1,0 +1,3692 @@
+{
+  "openapi": "3.0.0",
+  "paths": {
+    "/api": {
+      "get": {
+        "operationId": "AppController_getHello",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "App"
+        ]
+      }
+    },
+    "/api/user": {
+      "get": {
+        "description": "Retrieve all user accounts. Admin can access all users (OPERATOR and USER), operator can only access USERs.",
+        "operationId": "UserController_getAllOperators",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "Page number for pagination",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "example": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Number of items per page",
+            "schema": {
+              "minimum": 1,
+              "maximum": 2000,
+              "default": 10,
+              "example": 10,
+              "type": "number"
+            }
+          },
+          {
+            "name": "email",
+            "required": false,
+            "in": "query",
+            "description": "Email of user",
+            "schema": {
+              "example": "john.doe@example.com",
+              "type": "string"
+            }
+          },
+          {
+            "name": "phone",
+            "required": false,
+            "in": "query",
+            "description": "Phone of user",
+            "schema": {
+              "example": "697942923",
+              "type": "string"
+            }
+          },
+          {
+            "name": "isPhoneVerified",
+            "required": false,
+            "in": "query",
+            "description": "Is user's phone verified",
+            "schema": {
+              "example": true,
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "isVerified",
+            "required": false,
+            "in": "query",
+            "description": "Is user's account verified",
+            "schema": {
+              "example": true,
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "roleId",
+            "required": false,
+            "in": "query",
+            "description": "Filter by role ID",
+            "schema": {
+              "example": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "isAwaitingVerification",
+            "required": false,
+            "in": "query",
+            "description": "Filter users by verification status",
+            "schema": {
+              "example": true,
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "createdDate",
+            "required": false,
+            "in": "query",
+            "description": "Filter by delivery date (ISO 8601)",
+            "schema": {
+              "example": "2024-01-01T00:00:00Z",
+              "type": "string"
+            }
+          },
+          {
+            "name": "orderBy",
+            "required": false,
+            "in": "query",
+            "description": "Sort order (field:direction)",
+            "schema": {
+              "example": "createdAt:desc",
+              "type": "string",
+              "enum": [
+                "createdAt:asc",
+                "createdAt:desc",
+                "deliveryDate:asc",
+                "deliveryDate:desc",
+                "pricePerKg:asc",
+                "pricePerKg:desc"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Users fetched successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PaginatedUserResponseDto"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden - Admin or operator access required"
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Get all users",
+        "tags": [
+          "users"
+        ]
+      }
+    },
+    "/api/user/create-staff": {
+      "post": {
+        "description": "Create a new staff member account. Admin access required.",
+        "operationId": "UserController_createStaff",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateUserDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Staff member created successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request - validation failed"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden - Admin access required"
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Create staff member",
+        "tags": [
+          "users"
+        ]
+      }
+    },
+    "/api/user/update-staff/{idUser}": {
+      "put": {
+        "description": "Update an existing staff member account. Admin access required.",
+        "operationId": "UserController_updateStaff",
+        "parameters": [
+          {
+            "name": "idUser",
+            "required": true,
+            "in": "path",
+            "description": "Staff member ID to update",
+            "schema": {
+              "example": 1,
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateUserDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Staff member updated successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request - validation failed"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden - Admin access required"
+          },
+          "404": {
+            "description": "Staff member not found"
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Update staff member",
+        "tags": [
+          "users"
+        ]
+      }
+    },
+    "/api/user/profile": {
+      "get": {
+        "description": "Retrieve the comprehensive profile of the currently authenticated user with all relations and counts",
+        "operationId": "UserController_getProfile",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Profile fetched successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserProfileResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "404": {
+            "description": "User profile not found"
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Get current user profile",
+        "tags": [
+          "users"
+        ]
+      }
+    },
+    "/api/user/update-profile": {
+      "put": {
+        "description": "Update the profile of the currently authenticated user",
+        "operationId": "UserController_updateProfile",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateUserDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Profile updated successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request - validation failed"
+          },
+          "401": {
+            "description": "Unauthorized"
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Update current user profile",
+        "tags": [
+          "users"
+        ]
+      }
+    },
+    "/api/user/{id}/toggle-activation": {
+      "patch": {
+        "description": "Toggle the activation status of an existing staff member account. Admin access required.",
+        "operationId": "UserController_toggleStaffActivation",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Staff member ID to toggle activation status",
+            "schema": {
+              "example": 1,
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ToggleActivationDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Staff member activation status toggled successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request - validation failed"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden - Admin access required"
+          },
+          "404": {
+            "description": "Staff member not found"
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Toggle staff member activation status",
+        "tags": [
+          "users"
+        ]
+      }
+    },
+    "/api/user/delete-staff/{id}": {
+      "delete": {
+        "description": "Delete an existing staff member account. Admin access required.",
+        "operationId": "UserController_deleteStaff",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Staff member ID to delete",
+            "schema": {
+              "example": 1,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Staff member deleted successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request - validation failed"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden - Admin access required"
+          },
+          "404": {
+            "description": "Staff member not found"
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Delete staff member",
+        "tags": [
+          "users"
+        ]
+      }
+    },
+    "/api/role": {
+      "post": {
+        "operationId": "RoleController_createUserRole",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateUserRoleDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "User role created successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserRoleEntity"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request"
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Create a user role",
+        "tags": [
+          "role"
+        ]
+      },
+      "get": {
+        "operationId": "RoleController_getAllRoles",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "Page number for pagination",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "example": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Number of items per page",
+            "schema": {
+              "minimum": 1,
+              "maximum": 2000,
+              "default": 10,
+              "example": 10,
+              "type": "number"
+            }
+          },
+          {
+            "name": "code",
+            "required": true,
+            "in": "query",
+            "description": "Code of the role",
+            "schema": {
+              "minLength": 1,
+              "maxLength": 100,
+              "example": "USER",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Roles fetched successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserRoleEntity"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request"
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Get all roles",
+        "tags": [
+          "role"
+        ]
+      }
+    },
+    "/api/role/{id}": {
+      "put": {
+        "operationId": "RoleController_updateRole",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateUserRoleDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "User role updated successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserRoleEntity"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request"
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Update a user role",
+        "tags": [
+          "role"
+        ]
+      },
+      "delete": {
+        "operationId": "RoleController_removeRole",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "User role deleted successfully"
+          },
+          "400": {
+            "description": "Bad request"
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Delete a user role",
+        "tags": [
+          "role"
+        ]
+      }
+    },
+    "/api/auth/register": {
+      "post": {
+        "operationId": "AuthController_register",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "User successfully registered",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RegisterResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request - validation failed"
+          },
+          "409": {
+            "description": "Conflict - user already exists"
+          }
+        },
+        "summary": "Register a new user",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/auth/verify-email": {
+      "post": {
+        "operationId": "AuthController_verifyEmail",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "description": "Verify email  with  code",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VerifyEmailDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Email verified successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VerifyEmailResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid  code"
+          },
+          "404": {
+            "description": "User not found"
+          }
+        },
+        "summary": "Verify email  with code",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/auth/login": {
+      "post": {
+        "operationId": "AuthController_login",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Login successful",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoginResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid credentials"
+          }
+        },
+        "summary": "Login user",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/auth/me": {
+      "get": {
+        "operationId": "AuthController_getCurrentUser",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Current user information"
+          },
+          "401": {
+            "description": "Unauthorized"
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Get current user information",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/auth/refresh-token": {
+      "post": {
+        "operationId": "AuthController_refreshToken",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Token refreshed successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RefreshTokenResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid refresh token"
+          }
+        },
+        "summary": "Refresh access token",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/file-upload": {
+      "get": {
+        "operationId": "FileUploadController_findAll",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "FileUpload"
+        ]
+      }
+    },
+    "/api/file-upload/{id}": {
+      "delete": {
+        "operationId": "FileUploadController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "FileUpload"
+        ]
+      }
+    },
+    "/api/wallet": {
+      "post": {
+        "description": "Admin-only endpoint to create a wallet for a user",
+        "operationId": "WalletController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateWalletDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Wallet created successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WalletResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Create a new wallet",
+        "tags": [
+          "wallet"
+        ]
+      }
+    },
+    "/api/wallet/my-wallet": {
+      "get": {
+        "description": "Get wallet information for the authenticated user",
+        "operationId": "WalletController_getMyWallet",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Wallet retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WalletResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Get current user wallet",
+        "tags": [
+          "wallet"
+        ]
+      }
+    },
+    "/api/wallet/user/{userId}": {
+      "get": {
+        "description": "Admin-only endpoint to get wallet for any user",
+        "operationId": "WalletController_getWalletByUserId",
+        "parameters": [
+          {
+            "name": "userId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Wallet retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WalletResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Get wallet by user ID",
+        "tags": [
+          "wallet"
+        ]
+      }
+    },
+    "/api/wallet/{id}": {
+      "get": {
+        "description": "Admin-only endpoint to get wallet by wallet ID",
+        "operationId": "WalletController_getWalletById",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Wallet retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WalletResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Get wallet by ID",
+        "tags": [
+          "wallet"
+        ]
+      },
+      "patch": {
+        "description": "Admin-only endpoint to update wallet information",
+        "operationId": "WalletController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateWalletDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Wallet updated successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WalletResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Update wallet",
+        "tags": [
+          "wallet"
+        ]
+      }
+    },
+    "/api/wallet/welcome-bonus/{userId}": {
+      "post": {
+        "description": "Admin-only endpoint to add welcome bonus to a user",
+        "operationId": "WalletController_addWelcomeBonus",
+        "parameters": [
+          {
+            "name": "userId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Welcome bonus added successfully"
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Add welcome bonus",
+        "tags": [
+          "wallet"
+        ]
+      }
+    },
+    "/api/specialties": {
+      "post": {
+        "description": "Admin-only endpoint to create a new psychic specialty",
+        "operationId": "SpecialityController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateSpecialtyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Specialty created successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SpecialtyResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Create a new specialty",
+        "tags": [
+          "specialties"
+        ]
+      },
+      "get": {
+        "description": "Get all active psychic specialties available on the platform",
+        "operationId": "SpecialityController_findAll",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Specialties retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SpecialtyResponseDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Get all active specialties",
+        "tags": [
+          "specialties"
+        ]
+      }
+    },
+    "/api/specialties/{id}": {
+      "get": {
+        "description": "Get a specific specialty by its ID",
+        "operationId": "SpecialityController_findOne",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Specialty retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SpecialtyResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Get specialty by ID",
+        "tags": [
+          "specialties"
+        ]
+      },
+      "patch": {
+        "description": "Admin-only endpoint to update specialty information",
+        "operationId": "SpecialityController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateSpecialtyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Specialty updated successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SpecialtyResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Update specialty",
+        "tags": [
+          "specialties"
+        ]
+      },
+      "delete": {
+        "description": "Admin-only endpoint to delete a specialty",
+        "operationId": "SpecialityController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Specialty deleted successfully"
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Delete specialty",
+        "tags": [
+          "specialties"
+        ]
+      }
+    },
+    "/api/specialties/slug/{slug}": {
+      "get": {
+        "description": "Get a specific specialty by its slug",
+        "operationId": "SpecialityController_findBySlug",
+        "parameters": [
+          {
+            "name": "slug",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Specialty retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SpecialtyResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Get specialty by slug",
+        "tags": [
+          "specialties"
+        ]
+      }
+    },
+    "/api/review": {
+      "post": {
+        "operationId": "ReviewController_addReview",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateReviewDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Review created successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request"
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Create a review",
+        "tags": [
+          "reviews"
+        ]
+      }
+    },
+    "/api/review/{id}": {
+      "get": {
+        "operationId": "ReviewController_getReviewById",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Review fetched successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request"
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Get a review by id",
+        "tags": [
+          "reviews"
+        ]
+      },
+      "patch": {
+        "operationId": "ReviewController_editReview",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateReviewDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Review updated successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request"
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Edit a review",
+        "tags": [
+          "reviews"
+        ]
+      }
+    },
+    "/api/review/by-user/{id}": {
+      "get": {
+        "operationId": "ReviewController_getReviewByUser",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Reviews fetched successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request"
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Get reviews by user id",
+        "tags": [
+          "reviews"
+        ]
+      }
+    },
+    "/api/review/of-user/{id}": {
+      "get": {
+        "operationId": "ReviewController_getReviewOfUser",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Reviews fetched successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request"
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Get reviews of a user",
+        "tags": [
+          "reviews"
+        ]
+      }
+    },
+    "/api/review/me": {
+      "get": {
+        "operationId": "ReviewController_getMyReviews",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Reviews fetched successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request"
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Get reviews of the current user",
+        "tags": [
+          "reviews"
+        ]
+      }
+    },
+    "/api/psychic-profiles": {
+      "post": {
+        "operationId": "PsychicProfileController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/CreatePsychicProfileDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Psychic profile created successfully"
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Create a new psychic profile (Admin only)",
+        "tags": [
+          "psychic-profiles"
+        ]
+      },
+      "get": {
+        "description": "Retrieve all psychics accounts.",
+        "operationId": "PsychicProfileController_getAll",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "Page number for pagination",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "example": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Number of items per page",
+            "schema": {
+              "minimum": 1,
+              "maximum": 2000,
+              "default": 10,
+              "example": 10,
+              "type": "number"
+            }
+          },
+          {
+            "name": "name",
+            "required": false,
+            "in": "query",
+            "description": "Name of the psychic",
+            "schema": {
+              "example": "John Doe",
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "description": "Status of the psychic",
+            "schema": {
+              "example": "active",
+              "type": "string",
+              "enum": [
+                "inactive",
+                "active",
+                "suspended"
+              ]
+            }
+          },
+          {
+            "name": "language",
+            "required": false,
+            "in": "query",
+            "description": "Language of the psychic",
+            "schema": {
+              "example": "en",
+              "type": "string"
+            }
+          },
+          {
+            "name": "displayName",
+            "required": false,
+            "in": "query",
+            "description": "Display name of the psychic",
+            "schema": {
+              "example": "John Doe",
+              "type": "string"
+            }
+          },
+          {
+            "name": "bio",
+            "required": false,
+            "in": "query",
+            "description": "Bio of the psychic",
+            "schema": {
+              "example": "John Doe",
+              "type": "string"
+            }
+          },
+          {
+            "name": "specialization",
+            "required": false,
+            "in": "query",
+            "description": "Specialty ID to filter psychics by their specialization",
+            "schema": {
+              "example": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "orderBy",
+            "required": false,
+            "in": "query",
+            "description": "Sort order (field:direction)",
+            "schema": {
+              "example": "createdAt:desc",
+              "type": "string",
+              "enum": [
+                "createdAt:asc",
+                "createdAt:desc",
+                "deliveryDate:asc",
+                "deliveryDate:desc",
+                "pricePerKg:asc",
+                "pricePerKg:desc"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Psychics fetched successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PaginatedPyschicResponseDto"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request"
+          }
+        },
+        "summary": "Get all psychics",
+        "tags": [
+          "psychic-profiles"
+        ]
+      }
+    },
+    "/api/psychic-profiles/{id}": {
+      "patch": {
+        "description": "Admin-only endpoint to update psychic profile information",
+        "operationId": "PsychicProfileController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdatePsychicProfileDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Psychic profile updated successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PsychicProfileResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request - validation failed"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden - Admin access required"
+          },
+          "404": {
+            "description": "Psychic profile not found"
+          }
+        },
+        "summary": "Update psychic profile",
+        "tags": [
+          "psychic-profiles"
+        ]
+      },
+      "delete": {
+        "description": "Admin-only endpoint to soft delete a psychic profile and deactivate the user account",
+        "operationId": "PsychicProfileController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Psychic profile deleted successfully"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden - Admin access required"
+          },
+          "404": {
+            "description": "Psychic profile not found"
+          }
+        },
+        "summary": "Delete psychic profile",
+        "tags": [
+          "psychic-profiles"
+        ]
+      }
+    },
+    "/api/psychic-profiles/{id}/status": {
+      "patch": {
+        "description": "Admin-only endpoint to update psychic status (active/inactive/suspended)",
+        "operationId": "PsychicProfileController_updateStatus",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Psychic status updated successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PsychicProfileResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden - Admin access required"
+          },
+          "404": {
+            "description": "Psychic profile not found"
+          }
+        },
+        "summary": "Update psychic status",
+        "tags": [
+          "psychic-profiles"
+        ]
+      }
+    },
+    "/api/psychic-profiles/{id}/specialties/{specialtyId}": {
+      "delete": {
+        "operationId": "PsychicProfileController_removeSpecialty",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "specialtyId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Remove specialty from psychic profile",
+        "tags": [
+          "psychic-profiles"
+        ]
+      }
+    },
+    "/api/psychic-profiles/{id}/specialties": {
+      "post": {
+        "operationId": "PsychicProfileController_addSpecialty",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Psychic profile ID",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddSpecialtyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Add specialty to psychic profile",
+        "tags": [
+          "psychic-profiles"
+        ]
+      },
+      "get": {
+        "operationId": "PsychicProfileController_getPsychicSpecialties",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Get all specialties for a psychic",
+        "tags": [
+          "psychic-profiles"
+        ]
+      }
+    },
+    "/api/bundle/bundles/active": {
+      "get": {
+        "description": "Get all active coin bundles available for purchase",
+        "operationId": "BundleController_getActiveBundles",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Active bundles retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/BundleResponseDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "Get active bundles",
+        "tags": [
+          "Bundle"
+        ]
+      }
+    },
+    "/api/bundle/bundles": {
+      "post": {
+        "description": "Admin-only endpoint to create a new coin bundle",
+        "operationId": "BundleController_createBundle",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": "Bundle created successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BundleResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Create a new bundle",
+        "tags": [
+          "Bundle"
+        ]
+      }
+    },
+    "/api/order/orders": {
+      "post": {
+        "description": "Create a new order for purchasing a bundle",
+        "operationId": "OrderController_createOrder",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": "Order created successfully"
+          }
+        },
+        "summary": "Create an order",
+        "tags": [
+          "Order"
+        ]
+      }
+    },
+    "/api/consultations": {
+      "post": {
+        "operationId": "ConsultationController_createConsultation",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateConsultationDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Consultation created successfully"
+          }
+        },
+        "summary": "Create a new consultation",
+        "tags": [
+          "Consultations"
+        ]
+      }
+    },
+    "/api/consultations/{id}/start": {
+      "post": {
+        "operationId": "ConsultationController_startConsultation",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Consultation started successfully"
+          }
+        },
+        "summary": "Start a pending consultation",
+        "tags": [
+          "Consultations"
+        ]
+      }
+    },
+    "/api/consultations/{id}/messages": {
+      "post": {
+        "operationId": "ConsultationController_sendMessage",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SendMessageDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Message sent successfully"
+          }
+        },
+        "summary": "Send a message in consultation",
+        "tags": [
+          "Consultations"
+        ]
+      },
+      "get": {
+        "operationId": "ConsultationController_getMessages",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Messages retrieved successfully"
+          }
+        },
+        "summary": "Get consultation messages",
+        "tags": [
+          "Consultations"
+        ]
+      }
+    },
+    "/api/consultations/my-consultations": {
+      "get": {
+        "operationId": "ConsultationController_getUserConsultations",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Consultations retrieved successfully"
+          }
+        },
+        "summary": "Get user's consultations",
+        "tags": [
+          "Consultations"
+        ]
+      }
+    },
+    "/api/consultations/{id}/complete": {
+      "post": {
+        "operationId": "ConsultationController_completeConsultation",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Consultation completed successfully"
+          }
+        },
+        "summary": "Complete a consultation",
+        "tags": [
+          "Consultations"
+        ]
+      }
+    }
+  },
+  "info": {
+    "title": "GoHappyGo API",
+    "description": "API documentation for GoHappyGo platform - connecting travelers and package senders for collaborative deliveries",
+    "version": "1.0",
+    "contact": {
+
+    }
+  },
+  "tags": [
+    {
+      "name": "auth",
+      "description": "Authentication endpoints"
+    },
+    {
+      "name": "users",
+      "description": "User management endpoints"
+    },
+    {
+      "name": "psychic-profiles",
+      "description": "Psychic profile management endpoints"
+    },
+    {
+      "name": "reviews",
+      "description": "Review system endpoints"
+    }
+  ],
+  "servers": [
+    {
+      "url": "http://localhost:3000",
+      "description": "Development server"
+    },
+    {
+      "url": "https://your-production-domain.com",
+      "description": "Production server"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "JWT-auth": {
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "type": "http",
+        "name": "JWT",
+        "description": "Enter JWT token",
+        "in": "header"
+      }
+    },
+    "schemas": {
+      "UserRoleResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number",
+            "example": 1
+          },
+          "name": {
+            "type": "string",
+            "example": "Administrator"
+          },
+          "code": {
+            "type": "string",
+            "example": "ADMIN"
+          },
+          "description": {
+            "type": "string",
+            "example": "Administers GoHappyGo platform"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "code",
+          "description"
+        ]
+      },
+      "UserResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number",
+            "example": 1
+          },
+          "email": {
+            "type": "string",
+            "example": "john.doe@example.com"
+          },
+          "firstName": {
+            "type": "string",
+            "example": "John"
+          },
+          "lastName": {
+            "type": "string",
+            "example": "Doe"
+          },
+          "phone": {
+            "type": "string",
+            "example": "+1234567890"
+          },
+          "username": {
+            "type": "string",
+            "example": "john_doe"
+          },
+          "profilePictureUrl": {
+            "type": "string",
+            "example": "https://example.com/profile.jpg"
+          },
+          "role": {
+            "$ref": "#/components/schemas/UserRoleResponseDto"
+          },
+          "isDeactivated": {
+            "type": "boolean",
+            "example": false
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string",
+            "example": "2024-01-01T00:00:00.000Z"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string",
+            "example": "2024-01-01T00:00:00.000Z"
+          }
+        },
+        "required": [
+          "id",
+          "email",
+          "firstName",
+          "lastName",
+          "phone",
+          "username",
+          "profilePictureUrl",
+          "role",
+          "isDeactivated",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "PaginatedUserResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UserResponseDto"
+            }
+          },
+          "total": {
+            "type": "number",
+            "example": 100
+          },
+          "page": {
+            "type": "number",
+            "example": 1
+          },
+          "limit": {
+            "type": "number",
+            "example": 10
+          },
+          "totalPages": {
+            "type": "number",
+            "example": 10
+          }
+        },
+        "required": [
+          "data",
+          "total",
+          "page",
+          "limit",
+          "totalPages"
+        ]
+      },
+      "CreateUserDto": {
+        "type": "object",
+        "properties": {
+          "firstName": {
+            "type": "string",
+            "description": "First name",
+            "example": "John",
+            "minLength": 2,
+            "maxLength": 40
+          },
+          "lastName": {
+            "type": "string",
+            "description": "Last name",
+            "example": "Doe",
+            "minLength": 2,
+            "maxLength": 40
+          },
+          "email": {
+            "type": "string",
+            "description": "Email",
+            "example": "john.doe@example.com",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "phoneNumber": {
+            "type": "string",
+            "description": "Phone number",
+            "example": "+1234567890",
+            "minLength": 1,
+            "maxLength": 15
+          },
+          "roleId": {
+            "type": "number",
+            "description": "Role id",
+            "example": 1,
+            "minLength": 1,
+            "maxLength": 10
+          }
+        },
+        "required": [
+          "firstName",
+          "lastName",
+          "email",
+          "phoneNumber",
+          "roleId"
+        ]
+      },
+      "UpdateUserDto": {
+        "type": "object",
+        "properties": {
+          "firstName": {
+            "type": "string",
+            "description": "First name",
+            "example": "John",
+            "minLength": 2,
+            "maxLength": 40
+          },
+          "lastName": {
+            "type": "string",
+            "description": "Last name",
+            "example": "Doe",
+            "minLength": 2,
+            "maxLength": 40
+          },
+          "email": {
+            "type": "string",
+            "description": "Email",
+            "example": "john.doe@example.com",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "phoneNumber": {
+            "type": "string",
+            "description": "Phone number",
+            "example": "+1234567890",
+            "minLength": 1,
+            "maxLength": 15
+          },
+          "roleId": {
+            "type": "number",
+            "description": "Role id",
+            "example": 1,
+            "minLength": 1,
+            "maxLength": 10
+          }
+        },
+        "required": [
+          "firstName",
+          "lastName",
+          "email",
+          "phoneNumber",
+          "roleId"
+        ]
+      },
+      "UploadedFileResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number",
+            "example": 1
+          },
+          "originalName": {
+            "type": "string",
+            "example": "selfie.jpg"
+          },
+          "url": {
+            "type": "string",
+            "example": "https://cloudinary.com/selfie.jpg"
+          },
+          "purpose": {
+            "type": "string",
+            "example": "SELFIE"
+          },
+          "uploadedAt": {
+            "format": "date-time",
+            "type": "string",
+            "example": "2024-01-01T00:00:00.000Z"
+          }
+        },
+        "required": [
+          "id",
+          "originalName",
+          "url",
+          "purpose",
+          "uploadedAt"
+        ]
+      },
+      "UserProfileResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number",
+            "example": 1
+          },
+          "email": {
+            "type": "string",
+            "example": "john.doe@example.com"
+          },
+          "firstName": {
+            "type": "string",
+            "example": "John"
+          },
+          "lastName": {
+            "type": "string",
+            "example": "Doe"
+          },
+          "phone": {
+            "type": "string",
+            "example": "+1234567890"
+          },
+          "username": {
+            "type": "string",
+            "example": "john_doe"
+          },
+          "profilePictureUrl": {
+            "type": "string",
+            "example": "https://example.com/profile.jpg"
+          },
+          "isDeactivated": {
+            "type": "boolean",
+            "example": false
+          },
+          "isPhoneVerified": {
+            "type": "boolean",
+            "example": false
+          },
+          "isVerified": {
+            "type": "boolean",
+            "example": false
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string",
+            "example": "2024-01-01T00:00:00.000Z"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string",
+            "example": "2024-01-01T00:00:00.000Z"
+          },
+          "role": {
+            "$ref": "#/components/schemas/UserRoleResponseDto"
+          },
+          "files": {
+            "description": "User's uploaded files",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UploadedFileResponseDto"
+            }
+          },
+          "demandsCount": {
+            "type": "number",
+            "example": 5,
+            "description": "Total number of demands"
+          },
+          "travelsCount": {
+            "type": "number",
+            "example": 3,
+            "description": "Total number of travels"
+          },
+          "messagesSentCount": {
+            "type": "number",
+            "example": 10,
+            "description": "Total number of messages sent"
+          },
+          "messagesReceivedCount": {
+            "type": "number",
+            "example": 8,
+            "description": "Total number of messages received"
+          },
+          "requestsCount": {
+            "type": "number",
+            "example": 2,
+            "description": "Total number of requests"
+          }
+        },
+        "required": [
+          "id",
+          "email",
+          "firstName",
+          "lastName",
+          "phone",
+          "username",
+          "profilePictureUrl",
+          "isDeactivated",
+          "isPhoneVerified",
+          "isVerified",
+          "createdAt",
+          "updatedAt",
+          "role",
+          "files",
+          "demandsCount",
+          "travelsCount",
+          "messagesSentCount",
+          "messagesReceivedCount",
+          "requestsCount"
+        ]
+      },
+      "ToggleActivationDto": {
+        "type": "object",
+        "properties": {
+          "isDeactivated": {
+            "type": "boolean",
+            "description": "Whether to deactivate (true) or activate (false) the staff member",
+            "example": true
+          }
+        },
+        "required": [
+          "isDeactivated"
+        ]
+      },
+      "CreateUserRoleDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Name of the role",
+            "example": "User",
+            "minLength": 1,
+            "maxLength": 50
+          },
+          "code": {
+            "type": "string",
+            "description": "Code of the role",
+            "example": "USER",
+            "minLength": 1,
+            "maxLength": 30
+          },
+          "description": {
+            "type": "string",
+            "description": "Description of the role",
+            "example": "This is a description",
+            "minLength": 1,
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "name",
+          "code",
+          "description"
+        ]
+      },
+      "UserRoleEntity": {
+        "type": "object",
+        "properties": {
+
+        }
+      },
+      "UpdateUserRoleDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Name of the role",
+            "example": "User",
+            "minLength": 1,
+            "maxLength": 50
+          },
+          "code": {
+            "type": "string",
+            "description": "Code of the role",
+            "example": "USER",
+            "minLength": 1,
+            "maxLength": 30
+          },
+          "description": {
+            "type": "string",
+            "description": "Description of the role",
+            "example": "This is a description",
+            "minLength": 1,
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "name",
+          "code",
+          "description"
+        ]
+      },
+      "RegisterDto": {
+        "type": "object",
+        "properties": {
+          "firstName": {
+            "type": "string",
+            "description": "User first name",
+            "example": "John",
+            "minLength": 2,
+            "maxLength": 40
+          },
+          "lastName": {
+            "type": "string",
+            "description": "User last name",
+            "example": "Doe",
+            "minLength": 2,
+            "maxLength": 40
+          },
+          "email": {
+            "type": "string",
+            "description": "User email address",
+            "example": "john.doe@example.com"
+          },
+          "phoneNumber": {
+            "type": "string",
+            "description": "User phone number",
+            "example": "+237694356789"
+          },
+          "password": {
+            "type": "string",
+            "description": "User password",
+            "example": "password123",
+            "minLength": 6,
+            "maxLength": 32
+          }
+        },
+        "required": [
+          "firstName",
+          "email",
+          "phoneNumber",
+          "password"
+        ]
+      },
+      "RegisterResponseDto": {
+        "type": "object",
+        "properties": {
+          "user": {
+            "$ref": "#/components/schemas/UserResponseDto"
+          },
+          "message": {
+            "type": "string",
+            "example": "User registered successfully. Please verify your phone number."
+          }
+        },
+        "required": [
+          "user",
+          "message"
+        ]
+      },
+      "VerifyEmailDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "description": "User email address",
+            "example": "jotsamikael@gmail.com"
+          },
+          "verificationCode": {
+            "type": "string",
+            "description": "6-digit verification code sent to email"
+          }
+        },
+        "required": [
+          "email",
+          "verificationCode"
+        ]
+      },
+      "VerifyEmailResponseDto": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string",
+            "example": "Email verified successfully"
+          },
+          "user": {
+            "$ref": "#/components/schemas/UserResponseDto"
+          }
+        },
+        "required": [
+          "message",
+          "user"
+        ]
+      },
+      "LoginDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "description": "User email address",
+            "example": "admin@gohappygo.com"
+          },
+          "password": {
+            "type": "string",
+            "description": "User password",
+            "example": "password123",
+            "minLength": 6,
+            "maxLength": 16
+          }
+        },
+        "required": [
+          "email",
+          "password"
+        ]
+      },
+      "LoginResponseDto": {
+        "type": "object",
+        "properties": {
+          "access_token": {
+            "type": "string",
+            "example": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+          },
+          "refresh_token": {
+            "type": "string",
+            "example": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+          },
+          "user": {
+            "$ref": "#/components/schemas/UserResponseDto"
+          }
+        },
+        "required": [
+          "access_token",
+          "refresh_token",
+          "user"
+        ]
+      },
+      "RefreshTokenResponseDto": {
+        "type": "object",
+        "properties": {
+          "access_token": {
+            "type": "string",
+            "example": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+          }
+        },
+        "required": [
+          "access_token"
+        ]
+      },
+      "CreateWalletDto": {
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "number",
+            "example": 123,
+            "description": "User ID for the wallet"
+          },
+          "initialBalance": {
+            "type": "number",
+            "example": 0,
+            "description": "Initial coin balance"
+          },
+          "adminNotes": {
+            "type": "string",
+            "example": "Welcome bonus wallet",
+            "description": "Admin notes"
+          }
+        },
+        "required": [
+          "userId"
+        ]
+      },
+      "UserEntity": {
+        "type": "object",
+        "properties": {
+
+        }
+      },
+      "WalletResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number",
+            "example": 1
+          },
+          "userId": {
+            "type": "number",
+            "example": 123
+          },
+          "coinsBalance": {
+            "type": "number",
+            "example": 1500
+          },
+          "totalCoinsEarned": {
+            "type": "number",
+            "example": 2000
+          },
+          "totalCoinsSpent": {
+            "type": "number",
+            "example": 500
+          },
+          "totalAmountPaid": {
+            "type": "number",
+            "example": 25
+          },
+          "isActive": {
+            "type": "boolean",
+            "example": true
+          },
+          "adminNotes": {
+            "type": "string",
+            "example": "Active wallet for user"
+          },
+          "user": {
+            "$ref": "#/components/schemas/UserEntity"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string",
+            "example": "2024-01-01T00:00:00.000Z"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string",
+            "example": "2024-01-01T00:00:00.000Z"
+          }
+        },
+        "required": [
+          "id",
+          "userId",
+          "coinsBalance",
+          "totalCoinsEarned",
+          "totalCoinsSpent",
+          "totalAmountPaid",
+          "isActive",
+          "adminNotes",
+          "user",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "UpdateWalletDto": {
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "number",
+            "example": 123,
+            "description": "User ID for the wallet"
+          },
+          "initialBalance": {
+            "type": "number",
+            "example": 0,
+            "description": "Initial coin balance"
+          },
+          "adminNotes": {
+            "type": "string",
+            "example": "Updated admin notes",
+            "description": "Admin notes"
+          },
+          "isActive": {
+            "type": "boolean",
+            "example": true,
+            "description": "Wallet active status"
+          }
+        }
+      },
+      "CreateSpecialtyDto": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string",
+            "example": "clairvoyance",
+            "description": "Unique slug for the specialty"
+          },
+          "name": {
+            "type": "string",
+            "example": "Clairvoyance",
+            "description": "Display name of the specialty"
+          },
+          "description": {
+            "type": "string",
+            "example": "The ability to perceive information about events, people, or objects through extrasensory perception",
+            "description": "Description of the specialty"
+          },
+          "icon": {
+            "type": "string",
+            "example": "🔮",
+            "description": "Icon or emoji for the specialty"
+          },
+          "isActive": {
+            "type": "boolean",
+            "example": true,
+            "description": "Whether the specialty is active"
+          },
+          "metadata": {
+            "type": "object",
+            "example": {
+              "category": "divination",
+              "difficulty": "intermediate"
+            },
+            "description": "Additional metadata"
+          }
+        },
+        "required": [
+          "slug",
+          "name"
+        ]
+      },
+      "SpecialtyResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number",
+            "example": 1
+          },
+          "slug": {
+            "type": "string",
+            "example": "clairvoyance"
+          },
+          "name": {
+            "type": "string",
+            "example": "Clairvoyance"
+          },
+          "description": {
+            "type": "string",
+            "example": "The ability to perceive information about events, people, or objects through extrasensory perception"
+          },
+          "icon": {
+            "type": "string",
+            "example": "��"
+          },
+          "isActive": {
+            "type": "boolean",
+            "example": true
+          },
+          "psychicCount": {
+            "type": "number",
+            "example": 15
+          },
+          "metadata": {
+            "type": "object",
+            "example": {
+              "category": "divination",
+              "difficulty": "intermediate"
+            }
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string",
+            "example": "2024-01-01T00:00:00.000Z"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string",
+            "example": "2024-01-01T00:00:00.000Z"
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "name",
+          "description",
+          "icon",
+          "isActive",
+          "psychicCount",
+          "metadata",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "UpdateSpecialtyDto": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string",
+            "example": "clairvoyance",
+            "description": "Unique slug for the specialty"
+          },
+          "name": {
+            "type": "string",
+            "example": "Clairvoyance",
+            "description": "Display name of the specialty"
+          },
+          "description": {
+            "type": "string",
+            "example": "The ability to perceive information about events, people, or objects through extrasensory perception",
+            "description": "Description of the specialty"
+          },
+          "icon": {
+            "type": "string",
+            "example": "🔮",
+            "description": "Icon or emoji for the specialty"
+          },
+          "isActive": {
+            "type": "boolean",
+            "example": true,
+            "description": "Whether the specialty is active"
+          },
+          "metadata": {
+            "type": "object",
+            "example": {
+              "category": "divination",
+              "difficulty": "intermediate"
+            },
+            "description": "Additional metadata"
+          }
+        }
+      },
+      "CreateReviewDto": {
+        "type": "object",
+        "properties": {
+          "reviewerId": {
+            "type": "number",
+            "description": "Reviewer id",
+            "example": 1,
+            "minLength": 1,
+            "maxLength": 10
+          },
+          "revieweeId": {
+            "type": "number",
+            "description": "Reviewee id",
+            "example": 1,
+            "minLength": 1,
+            "maxLength": 10
+          },
+          "rating": {
+            "type": "number",
+            "description": "Rating",
+            "example": 1,
+            "minLength": 1,
+            "maxLength": 10
+          },
+          "comment": {
+            "type": "string",
+            "description": "Comment",
+            "example": "This is a comment",
+            "minLength": 1,
+            "maxLength": 2500
+          }
+        },
+        "required": [
+          "reviewerId",
+          "revieweeId",
+          "rating",
+          "comment"
+        ]
+      },
+      "ReviewResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number",
+            "example": 1
+          },
+          "comment": {
+            "type": "string",
+            "example": "John"
+          }
+        },
+        "required": [
+          "id",
+          "comment"
+        ]
+      },
+      "UpdateReviewDto": {
+        "type": "object",
+        "properties": {
+          "rating": {
+            "type": "number",
+            "description": "Rating",
+            "example": 1,
+            "minLength": 1,
+            "maxLength": 10
+          },
+          "comment": {
+            "type": "string",
+            "description": "Comment",
+            "example": "This is a comment",
+            "minLength": 1,
+            "maxLength": 2500
+          }
+        },
+        "required": [
+          "rating",
+          "comment"
+        ]
+      },
+      "CreatePsychicProfileDto": {
+        "type": "object",
+        "properties": {
+          "firstName": {
+            "type": "string",
+            "example": "John",
+            "description": "First name of the psychic"
+          },
+          "lastName": {
+            "type": "string",
+            "example": "Doe",
+            "description": "Last name of the psychic"
+          },
+          "email": {
+            "type": "string",
+            "example": "john.doe@example.com",
+            "description": "Email address"
+          },
+          "phone": {
+            "type": "string",
+            "example": "+1234567890",
+            "description": "Phone number"
+          },
+          "displayName": {
+            "type": "string",
+            "example": "Psychic John",
+            "description": "Display name for the psychic"
+          },
+          "bio": {
+            "type": "string",
+            "example": "Experienced psychic with 10 years of practice in tarot reading and spiritual guidance",
+            "description": "Biography of the psychic"
+          },
+          "coinsPerMessage": {
+            "type": "number",
+            "example": 50,
+            "description": "Coins charged per message",
+            "minimum": 1
+          },
+          "commissionPercentage": {
+            "type": "number",
+            "example": 70,
+            "description": "Commission percentage",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "languages": {
+            "example": [
+              "fr",
+              "en"
+            ],
+            "description": "Languages spoken by the psychic",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "inactive",
+              "active",
+              "suspended"
+            ],
+            "example": "active",
+            "description": "Initial status of the psychic"
+          },
+          "adminNotes": {
+            "type": "string",
+            "example": "Initial psychic account created by admin",
+            "description": "Admin notes about this psychic"
+          },
+          "avatar": {
+            "type": "string",
+            "format": "binary",
+            "description": "Avatar image file for the psychic"
+          }
+        },
+        "required": [
+          "firstName",
+          "lastName",
+          "email",
+          "phone",
+          "displayName",
+          "coinsPerMessage",
+          "commissionPercentage"
+        ]
+      },
+      "PsychicSpecialtyResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number",
+            "example": 1
+          },
+          "psychicProfileId": {
+            "type": "number",
+            "example": 1
+          },
+          "specialtyId": {
+            "type": "number",
+            "example": 1
+          },
+          "experienceLevel": {
+            "type": "number",
+            "example": 8
+          },
+          "notes": {
+            "type": "string",
+            "example": "I have been practicing clairvoyance for over 10 years"
+          },
+          "isActive": {
+            "type": "boolean",
+            "example": true
+          },
+          "specialty": {
+            "$ref": "#/components/schemas/SpecialtyResponseDto"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string",
+            "example": "2024-01-01T00:00:00.000Z"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string",
+            "example": "2024-01-01T00:00:00.000Z"
+          }
+        },
+        "required": [
+          "id",
+          "psychicProfileId",
+          "specialtyId",
+          "experienceLevel",
+          "notes",
+          "isActive",
+          "specialty",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "PsychicProfileResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number",
+            "example": 1
+          },
+          "userId": {
+            "type": "number",
+            "example": 123
+          },
+          "createdBy": {
+            "type": "number",
+            "example": 456
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "inactive",
+              "active",
+              "suspended"
+            ]
+          },
+          "displayName": {
+            "type": "string",
+            "example": "Psychic John"
+          },
+          "bio": {
+            "type": "string",
+            "example": "Experienced psychic with 10 years of practice"
+          },
+          "avatarUrl": {
+            "type": "string",
+            "example": "https://example.com/avatar.jpg"
+          },
+          "languages": {
+            "example": [
+              "fr",
+              "en"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "coinsPerMessage": {
+            "type": "number",
+            "example": 50
+          },
+          "commissionPercentage": {
+            "type": "number",
+            "example": 70
+          },
+          "likesCount": {
+            "type": "number",
+            "example": 150
+          },
+          "trustScore": {
+            "type": "number",
+            "example": 4.5
+          },
+          "currentConsultationId": {
+            "type": "number",
+            "example": 789
+          },
+          "adminNotes": {
+            "type": "string",
+            "example": "Admin notes about this psychic"
+          },
+          "lastAdminReviewDate": {
+            "format": "date-time",
+            "type": "string",
+            "example": "2024-01-15T10:30:00.000Z"
+          },
+          "user": {
+            "type": "object",
+            "description": "User information",
+            "example": {
+              "id": 123,
+              "firstName": "John",
+              "lastName": "Doe",
+              "email": "john.doe@example.com",
+              "phone": "+1234567890",
+              "profilePictureUrl": "https://example.com/profile.jpg"
+            }
+          },
+          "createdByAdmin": {
+            "type": "object",
+            "description": "Admin who created this psychic",
+            "example": {
+              "id": 456,
+              "firstName": "Admin",
+              "lastName": "User",
+              "email": "admin@example.com"
+            }
+          },
+          "psychicSpecialties": {
+            "description": "Psychic specialties with detailed information",
+            "example": [
+              {
+                "id": 1,
+                "psychicProfileId": 1,
+                "specialtyId": 1,
+                "experienceLevel": 8,
+                "notes": "I have been practicing clairvoyance for over 10 years",
+                "isActive": true,
+                "specialty": {
+                  "id": 1,
+                  "slug": "clairvoyance",
+                  "name": "Clairvoyance",
+                  "description": "The ability to perceive information about events, people, or objects through extrasensory perception",
+                  "icon": "🔮",
+                  "isActive": true,
+                  "psychicCount": 15,
+                  "metadata": {
+                    "category": "divination",
+                    "difficulty": "intermediate"
+                  },
+                  "createdAt": "2024-01-01T00:00:00.000Z",
+                  "updatedAt": "2024-01-01T00:00:00.000Z"
+                },
+                "createdAt": "2024-01-01T00:00:00.000Z",
+                "updatedAt": "2024-01-01T00:00:00.000Z"
+              }
+            ],
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PsychicSpecialtyResponseDto"
+            }
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string",
+            "example": "2024-01-01T00:00:00.000Z"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string",
+            "example": "2024-01-01T00:00:00.000Z"
+          }
+        },
+        "required": [
+          "id",
+          "userId",
+          "createdBy",
+          "status",
+          "displayName",
+          "bio",
+          "avatarUrl",
+          "languages",
+          "coinsPerMessage",
+          "commissionPercentage",
+          "likesCount",
+          "trustScore",
+          "currentConsultationId",
+          "adminNotes",
+          "lastAdminReviewDate",
+          "user",
+          "createdByAdmin",
+          "psychicSpecialties",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "PaginatedPyschicResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PsychicProfileResponseDto"
+            }
+          },
+          "total": {
+            "type": "number",
+            "example": 100
+          },
+          "page": {
+            "type": "number",
+            "example": 1
+          },
+          "limit": {
+            "type": "number",
+            "example": 10
+          },
+          "totalPages": {
+            "type": "number",
+            "example": 10
+          }
+        },
+        "required": [
+          "data",
+          "total",
+          "page",
+          "limit",
+          "totalPages"
+        ]
+      },
+      "UpdatePsychicProfileDto": {
+        "type": "object",
+        "properties": {
+          "firstName": {
+            "type": "string",
+            "example": "John",
+            "description": "First name of the psychic"
+          },
+          "lastName": {
+            "type": "string",
+            "example": "Doe",
+            "description": "Last name of the psychic"
+          },
+          "email": {
+            "type": "string",
+            "example": "john.doe@example.com",
+            "description": "Email address"
+          },
+          "phone": {
+            "type": "string",
+            "example": "+1234567890",
+            "description": "Phone number"
+          },
+          "displayName": {
+            "type": "string",
+            "example": "Psychic John",
+            "description": "Display name for the psychic"
+          },
+          "bio": {
+            "type": "string",
+            "example": "Experienced psychic with 10 years of practice in tarot reading and spiritual guidance",
+            "description": "Biography of the psychic"
+          },
+          "coinsPerMessage": {
+            "type": "number",
+            "example": 50,
+            "description": "Coins charged per message",
+            "minimum": 1
+          },
+          "commissionPercentage": {
+            "type": "number",
+            "example": 70,
+            "description": "Commission percentage",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "languages": {
+            "example": [
+              "fr",
+              "en"
+            ],
+            "description": "Languages spoken by the psychic",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "inactive",
+              "active",
+              "suspended"
+            ],
+            "example": "active",
+            "description": "Update psychic status"
+          },
+          "adminNotes": {
+            "type": "string",
+            "example": "Updated admin notes",
+            "description": "Admin notes about this psychic"
+          },
+          "avatar": {
+            "type": "string",
+            "format": "binary",
+            "description": "Avatar image file for the psychic"
+          },
+          "trustScore": {
+            "type": "number",
+            "example": 4.5,
+            "description": "Update trust score"
+          }
+        }
+      },
+      "AddSpecialtyDto": {
+        "type": "object",
+        "properties": {
+          "specialtyId": {
+            "type": "number",
+            "example": 1,
+            "description": "Specialty ID to add"
+          },
+          "experienceLevel": {
+            "type": "number",
+            "example": 8,
+            "description": "Experience level in this specialty (1-10)",
+            "minimum": 1,
+            "maximum": 10
+          },
+          "notes": {
+            "type": "string",
+            "example": "I have been practicing clairvoyance for over 10 years",
+            "description": "Additional notes about this specialty"
+          }
+        },
+        "required": [
+          "specialtyId"
+        ]
+      },
+      "BundleResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number",
+            "example": 1
+          },
+          "name": {
+            "type": "string",
+            "example": "Starter Pack"
+          },
+          "description": {
+            "type": "string",
+            "example": "Perfect for trying out our services"
+          },
+          "coinsAmount": {
+            "type": "number",
+            "example": 100
+          },
+          "price": {
+            "type": "number",
+            "example": 5
+          },
+          "currency": {
+            "type": "string",
+            "example": "EUR"
+          },
+          "bonusCoins": {
+            "type": "number",
+            "example": 10
+          },
+          "discountPercentage": {
+            "type": "number",
+            "example": 10
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "inactive",
+              "discontinued"
+            ]
+          },
+          "purchaseCount": {
+            "type": "number",
+            "example": 150
+          },
+          "maxPurchases": {
+            "type": "number",
+            "example": 1000
+          },
+          "availableFrom": {
+            "format": "date-time",
+            "type": "string",
+            "example": "2024-01-01T00:00:00.000Z"
+          },
+          "availableUntil": {
+            "format": "date-time",
+            "type": "string",
+            "example": "2024-12-31T23:59:59.000Z"
+          },
+          "metadata": {
+            "type": "object",
+            "example": {
+              "popular": true,
+              "featured": false
+            }
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string",
+            "example": "2024-01-01T00:00:00.000Z"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string",
+            "example": "2024-01-01T00:00:00.000Z"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "description",
+          "coinsAmount",
+          "price",
+          "currency",
+          "bonusCoins",
+          "discountPercentage",
+          "status",
+          "purchaseCount",
+          "maxPurchases",
+          "availableFrom",
+          "availableUntil",
+          "metadata",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "CreateConsultationDto": {
+        "type": "object",
+        "properties": {
+          "psychicId": {
+            "type": "number",
+            "description": "Psychic ID to consult with"
+          },
+          "type": {
+            "type": "string",
+            "description": "Type of consultation",
+            "enum": [
+              "chat",
+              "voice",
+              "video"
+            ]
+          },
+          "question": {
+            "type": "string",
+            "description": "User's question or topic"
+          },
+          "coinsPerMessage": {
+            "type": "number",
+            "description": "Coins per message rate"
+          }
+        },
+        "required": [
+          "psychicId",
+          "type"
+        ]
+      },
+      "SendMessageDto": {
+        "type": "object",
+        "properties": {
+          "content": {
+            "type": "string",
+            "description": "Message content"
+          },
+          "type": {
+            "type": "string",
+            "description": "Type of message",
+            "enum": [
+              "text",
+              "image",
+              "audio",
+              "file"
+            ]
+          },
+          "coinsCharged": {
+            "type": "number",
+            "description": "Coins to charge for this message"
+          }
+        },
+        "required": [
+          "content"
+        ]
+      },
+      "ReviewEntity": {
+        "type": "object",
+        "properties": {
+
+        }
+      }
+    }
+  }
+}
