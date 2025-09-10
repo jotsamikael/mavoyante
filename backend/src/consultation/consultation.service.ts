@@ -2,7 +2,7 @@
 import { Injectable, NotFoundException, BadRequestException, ForbiddenException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, MoreThan, LessThan } from 'typeorm';
-import { ConsultationEntity, ConsultationStatus } from './entities/consultation.entity';
+import { ConsultationEntity, ConsultationStatus, ConsultationType } from './entities/consultation.entity';
 import { CreateConsultationDto } from './dto/create-consultation.dto';
 import { WalletService } from 'src/wallet/wallet.service';
 import { PsychicProfileService } from 'src/psychic-profile/psychic-profile.service';
@@ -80,98 +80,124 @@ export class ConsultationService {
     return await this.consultationRepository.save(consultation);
   }
 
+  /**
+   * Send a message in a consultation
+   */
   async sendMessage(
-    consultationId: number, 
-    senderId: number, 
-    senderType: MessageSender,
-    sendDto: SendMessageDto
+    consultationId: number,
+    sender: 'user' | 'psychic',
+    messageData: {
+      content: string;
+      type?: 'text' | 'image' | 'audio' | 'file';
+      userId?: number;
+      psychicId?: number;
+      coinsCharged?: number;
+    }
   ): Promise<MessageEntity> {
+    // Verify consultation exists and is active
     const consultation = await this.consultationRepository.findOne({
-      where: { id: consultationId },
-      relations: ['user', 'psychic']
+      where: { id: consultationId }
     });
 
     if (!consultation) {
       throw new NotFoundException('Consultation not found');
     }
 
-    if (consultation.status !== ConsultationStatus.ACTIVE) {
+    if (consultation.status !== 'active') {
       throw new BadRequestException('Consultation is not active');
     }
 
-    // Verify sender has permission
-    if (senderType === MessageSender.USER && consultation.userId !== senderId) {
-      throw new ForbiddenException('You cannot send messages to this consultation');
-    }
-
-    if (senderType === MessageSender.PSYCHIC && consultation.psychicId !== senderId) {
-      throw new ForbiddenException('You cannot send messages to this consultation');
-    }
-
-    // Create message
-   // Replace lines 112-121 with:
-const messageData = {
-  consultationId,
-  sender: senderType,
-  userId: senderType === MessageSender.USER ? senderId : undefined,
-  psychicId: senderType === MessageSender.PSYCHIC ? senderId : undefined,
-  type: sendDto.type || MessageType.TEXT,
-  content: sendDto.content,
-  coinsCharged: sendDto.coinsCharged || 0,
-  isPaid: sendDto.coinsCharged === 0
-};
-
-const message = await this.messageService.create(messageData as MessageEntity);
-    
-    // If message costs coins and sender is user, charge the wallet
-    if (message.coinsCharged > 0 && senderType === MessageSender.USER) {
-      const hasEnoughCoins = await this.walletService.hasEnoughCoins(
-        consultation.userId, 
-        message.coinsCharged
-      );
-    
-      if (!hasEnoughCoins) {
-        throw new BadRequestException('Insufficient coins to send this message');
-      }
-
-    
-      // Deduct coins from user's wallet
-      await this.walletService.deductCoins(
-        consultation.userId,
-        message.coinsCharged,
-        'consultation_message',
-        `Message in consultation #${consultationId}`
-      );
-    
-      message.isPaid = true;
-      await this.messageService.save(message);
-    }
-    //TODO: Send to firebase realtime database
-    
-    // Update consultation stats
-    consultation.messageCount += 1;
-    consultation.totalCoinsSpent += message.coinsCharged;
-    await this.consultationRepository.save(consultation);
-    
-    return message;
-
- 
+    // Send message using message service
+    return await this.messageService.sendMessage({
+      consultationId,
+      sender: sender as any,
+      userId: messageData.userId,
+      psychicId: messageData.psychicId,
+      type: messageData.type as any || 'text',
+      content: messageData.content,
+      coinsCharged: messageData.coinsCharged || 0,
+    });
   }
 
-  async getConsultationMessages(consultationId: number, userId: number): Promise<MessageEntity[]> {
+  /**
+   * Get messages for a consultation
+   */
+  async getConsultationMessages(consultationId: number): Promise<any[]> {
+    // Verify consultation exists
     const consultation = await this.consultationRepository.findOne({
-      where: { id: consultationId, userId }
+      where: { id: consultationId }
     });
 
     if (!consultation) {
       throw new NotFoundException('Consultation not found');
     }
 
-    return await this.messageService.find({
-      where: { consultationId },
-      order: { createdAt: 'ASC' },
-      relations: ['user', 'psychic']
-    });
+    return await this.messageService.getConsultationMessages(consultationId);
+  }
+
+  /**
+   * Listen to real-time messages for a consultation
+   */
+  listenToConsultationMessages(consultationId: number, callback: (messages: any[]) => void): void {
+    this.messageService.listenToConsultationMessages(consultationId, callback);
+  }
+
+  /**
+   * Listen to new messages being added to a consultation
+   */
+  listenToNewMessages(consultationId: number, callback: (message: any) => void): void {
+    this.messageService.listenToNewMessages(consultationId, callback);
+  }
+
+  /**
+   * Send a test message (for testing purposes)
+   */
+  async sendTestMessage(
+    consultationId: number,
+    sender: 'user' | 'psychic',
+    content: string = 'This is a test message'
+  ): Promise<MessageEntity> {
+    console.log(`Sending test message to consultation ${consultationId} from ${sender}`);
+    
+    return await this.messageService.sendTestMessage(
+      consultationId,
+      sender as any,
+      content
+    );
+  }
+
+  /**
+   * Create a test consultation and send a test message
+   */
+  async createTestConsultationAndMessage(
+    userId: number,
+    psychicId: number,
+    testMessage: string = 'Hello! This is a test consultation message.'
+  ): Promise<{ consultation: ConsultationEntity; message: MessageEntity }> {
+    try {
+      // Create a test consultation
+      const consultation = await this.createConsultation(userId, {
+        psychicId,
+        type: ConsultationType.CHAT,
+        question: 'Test consultation for Firebase integration',
+        coinsPerMessage: 5,
+      });
+
+      // Send a test message
+      const message = await this.sendTestMessage(
+        consultation.id,
+        'user',
+        testMessage
+      );
+
+      console.log(`Test consultation created with ID: ${consultation.id}`);
+      console.log(`Test message sent with ID: ${message.id}`);
+
+      return { consultation, message };
+    } catch (error) {
+      console.error('Error creating test consultation and message:', error);
+      throw error;
+    }
   }
 
   async getUserConsultations(userId: number): Promise<ConsultationEntity[]> {

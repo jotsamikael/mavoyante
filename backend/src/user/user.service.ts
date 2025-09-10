@@ -173,12 +173,18 @@ export class UserService implements OnModuleInit {
     if (!role) {
       throw new NotFoundException('Psychic role not found');
     }
+
+    // Generate default password if not provided
+    const defaultPassword = createPsychicProfileDto.password || 'Psychic123!';
+    const hashedPassword = await bcrypt.hash(defaultPassword, 10);
+
     const newUser = this.userRepository.create({
       firstName: createPsychicProfileDto.firstName,
       lastName: createPsychicProfileDto.lastName,
       email: createPsychicProfileDto.email,
       phone: createPsychicProfileDto.phone,
       roleId: role?.id,
+      password: hashedPassword,
     });
     return this.userRepository.save(newUser);
   }

@@ -43,6 +43,9 @@ import { PsychicSpecialtyEntity } from './psychic-profile/entities/psychic-speci
 import { SpecialtyEntity } from './speciality/entities/speciality.entity';
 import { ConsultationModule } from './consultation/consultation.module';
 import { MessageModule } from './message/message.module';
+import { FirebaseModule } from './firebase/firebase.module';
+import { ConsultationEntity } from './consultation/entities/consultation.entity';
+import { MessageEntity } from './message/entities/message.entity';
 
 @Module({
   imports: [
@@ -95,6 +98,8 @@ import { MessageModule } from './message/message.module';
           UserRoleEntity,
           SpecialtyEntity, // Add this
           PsychicSpecialtyEntity, // Add this
+          ConsultationEntity,
+          MessageEntity
         ],
         synchronize: configService.get<string>('NODE_ENV') === 'development', // Only in dev mode
         logging: configService.get<string>('NODE_ENV') === 'development',
@@ -105,7 +110,7 @@ import { MessageModule } from './message/message.module';
     FileUploadModule, EventsModule,
      RoleModule, ReviewModule, 
      EmailVerificationModule, 
-     UploadedFileModule, EmailModule, EmailVerificationModule, PsychicProfileModule, WalletModule, WalletTransactionModule, BundleModule, OrderModule, SpecialityModule, ConsultationModule, MessageModule
+     UploadedFileModule, EmailModule, EmailVerificationModule, PsychicProfileModule, WalletModule, WalletTransactionModule, BundleModule, OrderModule, SpecialityModule, ConsultationModule, MessageModule, FirebaseModule
   ],
   controllers: [AppController, UserController],
   providers: [AppService],

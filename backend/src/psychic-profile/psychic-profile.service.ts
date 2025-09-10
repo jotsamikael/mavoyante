@@ -23,6 +23,7 @@ import { FileUploadService } from 'src/file-upload/file-upload.service';
 import { PaginatedResponse } from 'src/common/interfaces/paginated-reponse.interfaces';
 import { AddSpecialtyDto } from './dto/add-specialty.dto';
 import { PsychicSpecialtyEntity } from './entities/psychic-specialty.entity';
+import { WalletService } from 'src/wallet/wallet.service';
 
 @Injectable()
 export class PsychicProfileService {
@@ -33,9 +34,9 @@ export class PsychicProfileService {
     @InjectRepository(PsychicProfileEntity)
     private psychicProfileRepository: Repository<PsychicProfileEntity>,
     private userService: UserService,
-    @Inject(CACHE_MANAGER) private cacheManager: Cache,
     private fileUploadService: FileUploadService,
-
+    private walletService: WalletService, // Add this
+    @Inject(CACHE_MANAGER) private cacheManager: Cache,
   ) {}
 
   /**
@@ -97,6 +98,13 @@ export class PsychicProfileService {
       lastAdminReviewDate: new Date(),
     } as Partial<PsychicProfileEntity>);
     
+    // Create wallet for the psychic with 0 balance
+    await this.walletService.createWallet({
+      userId: user.id,
+      initialBalance: 0,
+      adminNotes: `Wallet created for psychic: ${createPsychicProfileDto.displayName}`
+    }, adminUser);
+
     // Load the saved psychic with relations for mapping
     const psychicWithRelations = await this.psychicProfileRepository.findOne({
       where: { id: savedPsychic.id },
@@ -378,7 +386,7 @@ export class PsychicProfileService {
   async findById(psychicId: number): Promise<PsychicProfileEntity | null> {
     const psychic = await this.psychicProfileRepository.findOne({
       where: { id: psychicId },
-      relations: ['user', 'createdByAdmin'],
+      relations: ['user', 'psychicSpecialties', 'psychicSpecialties.specialty'],
     });
     return psychic;
   }

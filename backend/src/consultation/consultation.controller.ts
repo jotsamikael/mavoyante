@@ -1,11 +1,16 @@
-// backend/src/consultation/consultation.controller.ts
 import { Controller, Get, Post, Body, Param, UseGuards, Request, ParseIntPipe } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth } from '@nestjs/swagger';
+import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth, ApiBody } from '@nestjs/swagger';
 import { JwtAuthGuard } from 'src/auth/guards/jwt-auth.guard';
 import { ConsultationService } from './consultation.service';
 import { CreateConsultationDto } from './dto/create-consultation.dto';
 import { SendMessageDto } from 'src/message/dto/send-message.dto';
 import { MessageSender } from 'src/message/entities/message.entity';
+import { CurrentUser } from 'src/auth/decorators/current-user.decorattor';
+import { UserEntity, UserRole } from 'src/user/user.entity';
+import { CreateTestConsultationDto } from './dto/create-test-consultation.dto';
+import { SendTestMessageDto } from './dto/send-test-message.dto';
+import { Roles } from 'src/auth/decorators/role.decorators';
+import { RolesGuard } from 'src/auth/guards/roles-guard';
 
 @ApiTags('Consultations')
 @UseGuards(JwtAuthGuard)
@@ -37,14 +42,14 @@ export class ConsultationController {
   @ApiOperation({ summary: 'Send a message in consultation' })
   @ApiResponse({ status: 201, description: 'Message sent successfully' })
   async sendMessage(
-    @Request() req: any,
+    @CurrentUser() user: UserEntity,
     @Param('id', ParseIntPipe) consultationId: number,
     @Body() sendDto: SendMessageDto
   ) {
-    const senderType = req.user.role === 'OPERATOR' ? MessageSender.PSYCHIC : MessageSender.USER;
+
+    const senderType = user.role.code === 'PSYCHIC' ? MessageSender.PSYCHIC : MessageSender.USER; 
     return await this.consultationService.sendMessage(
       consultationId, 
-      req.user.id, 
       senderType, 
       sendDto
     );
@@ -54,10 +59,10 @@ export class ConsultationController {
   @ApiOperation({ summary: 'Get consultation messages' })
   @ApiResponse({ status: 200, description: 'Messages retrieved successfully' })
   async getMessages(
-    @Request() req: any,
+    @CurrentUser() user: UserEntity,
     @Param('id', ParseIntPipe) consultationId: number
   ) {
-    return await this.consultationService.getConsultationMessages(consultationId, req.user.id);
+    return await this.consultationService.getConsultationMessages(consultationId);
   }
 
   @Get('my-consultations')
@@ -78,5 +83,52 @@ export class ConsultationController {
     @Param('id', ParseIntPipe) consultationId: number
   ) {
     return await this.consultationService.completeConsultation(consultationId, req.user.id);
+  }
+
+  @Post('test-consultation')
+  @UseGuards(JwtAuthGuard)
+  @Roles(UserRole.PSYCHIC || UserRole.USER)
+  @ApiBearerAuth('JWT-auth')
+  @ApiOperation({ summary: 'Create a test consultation and send a test message' })
+  @ApiResponse({ status: 201, description: 'Test consultation and message created successfully' })
+  async createTestConsultationAndMessage(
+    @Body() body: CreateTestConsultationDto
+  ) {
+    return await this.consultationService.createTestConsultationAndMessage(
+      body.userId,
+      body.psychicId,
+      body.testMessage
+    );
+  }
+
+
+  @Post('test-message/:consultationId')
+  @UseGuards(JwtAuthGuard)
+  @Roles(UserRole.PSYCHIC || UserRole.USER)
+  @ApiBearerAuth('JWT-auth')
+  @ApiOperation({ summary: 'Send a test message to a consultation' })
+  @ApiResponse({ status: 201, description: 'Test message sent successfully' })
+  @ApiBody({ type: SendTestMessageDto })
+  async sendTestMessage(
+    @Param('consultationId', ParseIntPipe) consultationId: number,
+    @CurrentUser() user: UserEntity,
+    @Body() body: SendTestMessageDto
+  ) {
+    return await this.consultationService.sendTestMessage(
+      consultationId,
+      user.role.code === 'PSYCHIC' ? MessageSender.PSYCHIC : MessageSender.USER,
+      body.content || 'This is a test message'
+    );
+  }
+
+ 
+
+  @Get('messages/:consultationId')
+  @ApiOperation({ summary: 'Get messages for a consultation' })
+  @ApiResponse({ status: 200, description: 'Messages retrieved successfully' })
+  async getConsultationMessages(
+    @Param('consultationId', ParseIntPipe) consultationId: number
+  ) {
+    return await this.consultationService.getConsultationMessages(consultationId);
   }
 }

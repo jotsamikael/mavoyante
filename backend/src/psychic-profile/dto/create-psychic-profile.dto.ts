@@ -1,6 +1,6 @@
 // backend/src/psychic-profile/dto/create-psychic-profile.dto.ts
 import { ApiProperty } from '@nestjs/swagger';
-import { IsEmail, IsNotEmpty, IsString, IsNumber, IsOptional, IsArray, Min, Max, IsEnum } from 'class-validator';
+import { IsEmail, IsNotEmpty, IsString, IsNumber, IsOptional, IsArray, Min, Max, IsEnum, MinLength } from 'class-validator';
 import { Transform, Type } from 'class-transformer';
 import { PsychicStatus } from '../entities/psychic-profile.entity';
 
@@ -85,4 +85,15 @@ export class CreatePsychicProfileDto {
   })
   @IsOptional()
   avatar?: Express.Multer.File;
+
+  // Add password field to the DTO
+  @ApiProperty({ 
+    example: 'DefaultPassword123!', 
+    description: 'Password for the psychic account',
+    required: false 
+  })
+  @IsOptional()
+  @IsString({ message: 'Password must be a string' })
+  @MinLength(8, { message: 'Password must be at least 8 characters' })
+  password?: string;
 }
